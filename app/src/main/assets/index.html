@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>TV Recharge Manager</title>
+<meta name="claude:search" content="A dark-themed TV recharge manager for DTH shops. Quick number check box detects the operator (Tata Play, Airtel, Dish TV, d2h, Sun Direct) and finds saved customers. Customers have a TV ID, a Bangla name and an English name that convert automatically, sorted A to Z, with copy buttons, edit and backup. Works offline on this device.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0f1e;--card:#131a2e;--card2:#192140;--ink:#e9edfb;--mute:#8d98b8;--line:#25305a;--acc:#5b5ff0;--grn:#1fc58a;--del:#ff8a80;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;font-size:17px;-webkit-tap-highlight-color:transparent}
+header{background:linear-gradient(110deg,#2b2a8f,#1b4fd0 55%,#2a2b86);padding:14px 14px 16px;display:flex;align-items:center;gap:10px;position:relative}
+.logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:24px;flex:none}
+.tt{flex:1;min-width:0}
+.tt b{display:block;font-size:19px;line-height:1.15}
+.pill{display:inline-flex;align-items:center;gap:6px;margin-top:5px;background:rgba(255,255,255,.16);border-radius:999px;padding:2px 10px;font-size:12.5px}
+.pill i{width:8px;height:8px;border-radius:50%;background:#c9d0f0}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 14px;color:var(--ink);background:var(--card2)}
+input,select,textarea{font:inherit;color:var(--ink);background:#0d1326;border:1px solid var(--line);border-radius:13px;padding:13px 14px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+#add{background:var(--grn);color:#03221a;font-weight:700;padding:10px 14px;flex:none}
+#menuBtn{background:rgba(255,255,255,.16);padding:10px 14px;font-size:20px;line-height:1;flex:none}
+#menu{position:absolute;right:12px;top:calc(100% - 6px);background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:6px;display:none;z-index:15;min-width:210px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#menu.on{display:block}
+#menu button{display:block;width:100%;text-align:left;background:none;padding:12px}
+main{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
+.qh{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
+.qh b{font-size:17px;line-height:1.3}
+.how{background:var(--card2);font-size:14px;padding:8px 12px;flex:none}
+#help{display:none;background:var(--card2);border-radius:12px;padding:12px;margin-bottom:10px;font-size:15px;line-height:1.65;color:var(--mute)}
+#help.on{display:block}
+#res{margin-top:10px;font-size:15px;display:none;border-radius:12px;padding:10px 12px;background:var(--card2);line-height:1.6}
+#res.on{display:block}
+.op{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;color:#0a0f1e}
+.list{margin-top:14px}
+.letter{margin:16px 2px 6px;color:#8e92ff;font-weight:700;font-size:15px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.bn{font-size:20px;font-weight:600;word-break:break-word}
+.en{color:var(--mute);font-size:15px;word-break:break-word}
+.rn{font-size:15px;font-weight:400;color:#9ba0ff}
+.id{font-size:23px;font-weight:700;letter-spacing:.6px;color:#9ba0ff;margin:8px 0 10px;font-variant-numeric:tabular-nums;word-break:break-all}
+.row{display:flex;gap:8px}
+.row button{flex:1;font-size:15px;padding:10px 6px}
+.row .main{flex:2;background:var(--acc);font-weight:700;color:#fff}
+.row .dl{color:var(--del)}
+.empty{text-align:center;padding:50px 10px 36px}
+.empty .ic{width:84px;height:84px;border-radius:50%;background:var(--card2);display:grid;place-items:center;margin:0 auto 16px;font-size:34px}
+.empty h2{margin:0 0 8px;font-size:22px}
+.empty p{margin:0 0 20px;color:var(--mute);font-size:15px;line-height:1.7}
+.big{background:var(--acc);color:#fff;font-weight:700;font-size:18px;padding:15px 24px;border-radius:999px}
+#shade{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:#10172c;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:none;z-index:21;max-height:92%;overflow:auto}
+body.o1 #shade,body.o1 #sheet,body.o2 #shade,body.o2 #sheet2,body.o3 #shade,body.o3 #dlg{display:block}
+#dlg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,380px);background:#10172c;border:1px solid var(--line);border-radius:20px;padding:20px;display:none;z-index:22}
+#dlg h3{margin:0 0 8px;font-size:20px}
+#dlg p{margin:0;color:var(--mute);line-height:1.6;word-break:break-word}
+.acts .yes{flex:2;background:#e5484d;color:#fff;font-weight:700}
+#undo{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(92%,420px);background:var(--ink);color:#0a0f1e;border-radius:14px;padding:8px 8px 8px 16px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:31}
+#undo.on{display:flex}
+#undo button{background:var(--acc);color:#fff;font-weight:700;padding:9px 14px}
+.sheet h2{margin:0 0 6px;font-size:20px}
+label{display:block;color:var(--mute);font-size:14px;margin:12px 0 5px}
+.hint{color:var(--mute);font-size:13px;margin:8px 0 0;line-height:1.5}
+.acts{display:flex;gap:8px;margin-top:16px}
+.acts .save{flex:2;background:var(--grn);color:#03221a;font-weight:700;font-size:18px}
+.acts button{flex:1}
+#del{width:100%;margin-top:10px;background:none;color:var(--del)}
+#toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;white-space:nowrap}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">📺</div>
+<div class="tt"><b>TV Recharge Manager</b><span class="pill"><i></i>Offline / Local Mode</span></div>
+<button id="add">+ Add</button>
+<button id="menuBtn" aria-label="মেনু">⋮</button>
+<div id="menu">
+<button id="mHelp">কীভাবে কাজ করে?</button>
+<button id="mCopy">ব্যাকআপ কপি করুন</button>
+<button id="mRest">ব্যাকআপ রিস্টোর করুন</button>
+</div>
+</header>
+<main>
+<div class="panel">
+<div class="qh"><b>🔎 নম্বর দিয়ে চেক করুন (Quick Number Check)</b><button class="how" id="how">কীভাবে কাজ করে?</button></div>
+<div id="help">TV ID বা নম্বর লিখলে অ্যাপ অপারেটর (Tata Play, Airtel, Dish TV ইত্যাদি) অনুমান করে বলে দেবে, আর সেভ করা কাস্টমার থাকলে খুঁজে দেখাবে। নাম লিখেও খুঁজতে পারবেন। নতুন কাস্টমার যোগ করার সময় ইংরেজিতে নাম লিখলে বাংলা নাম নিজে থেকে হবে, আর বাংলায় লিখলে ইংরেজি। অপারেটর ভুল এলে ফর্ম থেকে নিজে বেছে নিন।</div>
+<input id="q" placeholder="যেকোনো TV ID বা নম্বর লিখুন / পেস্ট করুন" autocomplete="off">
+<div id="res"></div>
+</div>
+<div id="mig" class="panel" style="display:none;margin-top:12px;font-size:15px;line-height:1.6"></div>
+<div class="list" id="list"></div>
+</main>
+<div id="shade"></div>
+<div class="sheet" id="sheet">
+<h2 id="ttl">নতুন কাস্টমার</h2>
+<label for="fid">TV ID / নম্বর</label>
+<input id="fid" inputmode="numeric" autocomplete="off" placeholder="যেমন 1234567890">
+<label for="fop">অপারেটর <span id="detd"></span></label>
+<select id="fop"></select>
+<label for="fbn">বাংলা নাম</label>
+<input id="fbn" autocomplete="off" placeholder="যেমন করিম">
+<label for="fen">English name</label>
+<input id="fen" autocomplete="off" placeholder="e.g. Karim">
+<label for="frn">অপারেটরের কাছে রেজিস্টার্ড নাম (থাকলে)</label>
+<input id="frn" autocomplete="off" placeholder="যে নামে TV কানেকশন আছে">
+<p class="hint">একটা ঘরে নাম লিখলে অন্যটা নিজে থেকে হবে। ভুল হলে সেই ঘর নিজে ঠিক করে নিন।</p>
+<div class="acts"><button id="cancel">বাতিল</button><button class="save" id="save">সেভ করুন</button></div>
+<button id="del">কাস্টমার মুছুন</button>
+</div>
+<div class="sheet" id="sheet2">
+<h2>ব্যাকআপ রিস্টোর</h2>
+<p class="hint">আগে “ব্যাকআপ কপি করুন” দিয়ে যে লেখা কপি করেছিলেন, সেটা এখানে পেস্ট করুন। সেভ করা কাস্টমারদের সাথে মিলিয়ে নেওয়া হবে, কিছু মুছবে না।</p>
+<textarea id="rt" rows="6" placeholder="এখানে পেস্ট করুন"></textarea>
+<div class="acts"><button id="rc">বাতিল</button><button class="save" id="rs">রিস্টোর করুন</button></div>
+</div>
+<div id="dlg"><h3>কাস্টমার মুছবেন?</h3><p id="dn"></p><div class="acts"><button id="dc">না, থাক</button><button class="yes" id="dy">হ্যাঁ, মুছুন</button></div></div>
+<div id="undo"><span>কাস্টমার মুছে গেছে</span><button id="ub">Undo</button></div>
+<div id="toast"></div>
+<script>
+var KEY="recharge-customers",items=[],editing=null,$=function(i){return document.getElementById(i)};
+var OPS={tata:["Tata Play","#8f94ff"],airtel:["Airtel Digital TV","#ff7a7a"],dish:["Dish TV","#ffb454"],d2h:["d2h","#5ec8ff"],sun:["Sun Direct","#ffe066"],other:["অন্যান্য","#b8c0dc"]};
+function detect(id){return learned(id)||detect0(id)}
+function learned(id){var d=String(id).replace(/\D/g,"");if(d.length<6||!items.length)return null;
+  for(var p=Math.min(3,d.length);p>=1;p--){var pre=d.slice(0,p),f={};
+    items.forEach(function(c){if(c===editing||!c.op||c.op==="auto")return;var e=c.id.replace(/\D/g,"");if(e.length===d.length&&e.slice(0,p)===pre)f[c.op]=1});
+    var ks=Object.keys(f);if(ks.length>1)return null;if(ks.length===1)return ks[0]}
+  return null}
+function detect0(id){var d=String(id).replace(/\D/g,""),n=d.length,f=d[0];
+  if(n===10&&f==="1")return"tata";if(n===10&&f==="3")return"airtel";
+  if(n===11&&f==="0")return"dish";if(n===11)return"sun";return null}
+function opOf(c){return c.op&&c.op!=="auto"?c.op:detect(c.id)}
+function badge(k){var o=OPS[k];return o?'<span class="op" style="background:'+o[1]+'">'+o[0]+"</span>":""}
+/* ---- transliteration (rule based, for names) ---- */
+var C3={chh:"ছ"},C2={kh:"খ",gh:"ঘ",ch:"চ",jh:"ঝ",th:"থ",dh:"ধ",ph:"ফ",bh:"ভ",sh:"শ",ng:"ং"},
+C1={k:"ক",g:"গ",c:"ক",j:"জ",t:"ত",d:"দ",n:"ন",p:"প",f:"ফ",b:"ব",v:"ভ",m:"ম",y:"য়",r:"র",l:"ল",w:"ব",s:"স",h:"হ",z:"জ",q:"ক",x:"ক্স",T:"ট",D:"ড",R:"ড়"},
+V2={aa:["আ","া"],ee:["ঈ","ী"],ii:["ঈ","ী"],oo:["ঊ","ূ"],oi:["ঐ","ৈ"],ou:["ঔ","ৌ"],ai:["ঐ","ৈ"],au:["ঔ","ৌ"]},
+V1={a:["আ","া"],i:["ই","ি"],u:["উ","ু"],e:["এ","ে"],o:["ও",""]};
+function e2b(s){return s.replace(/[A-Za-z]+/g,function(w){var dv=ENB[w.toLowerCase()];if(dv)return dv;var o="",i=0,pc=false;
+  while(i<w.length){var l=w.slice(i).toLowerCase(),t,m=null,n=0;
+    if(C3[l.slice(0,3)]){m=C3[l.slice(0,3)];n=3}else if(C2[l.slice(0,2)]){m=C2[l.slice(0,2)];n=2}
+    else if(/[TDR]/.test(w[i])&&C1[w[i]]){m=C1[w[i]];n=1}else if(C1[l[0]]){m=C1[l[0]];n=1}
+    if(m){var pr=o.slice(-1);if(pc&&((m==="র"&&("কগঘটতথদধপফবভ".indexOf(pr)>-1||("শস".indexOf(pr)>-1&&o.length===1)))||pr===m))o+="্";o+=m;i+=n;pc=true;continue}
+    if(V2[l.slice(0,2)]){t=V2[l.slice(0,2)];o+=pc?t[1]:t[0];i+=2;pc=false;continue}
+    if(l[0]==="a"&&o.slice(-2)==="্র"&&i<w.length-1&&!/[aeiou]/.test(w[i+1].toLowerCase())){i++;pc=false;continue}
+    if(V1[l[0]]){t=V1[l[0]];o+=pc?t[1]:t[0];i++;pc=false;continue}
+    o+=w[i];i++;pc=false}
+  return o})}
+var BV={"অ":"o","আ":"a","ই":"i","ঈ":"i","উ":"u","ঊ":"u","এ":"e","ঐ":"oi","ও":"o","ঔ":"ou"},
+BS={"া":"a","ি":"i","ী":"i","ু":"u","ূ":"u","ে":"e","ৈ":"oi","ো":"o","ৌ":"ou"},
+BC={"ক":"k","খ":"kh","গ":"g","ঘ":"gh","ঙ":"ng","চ":"ch","ছ":"chh","জ":"j","ঝ":"jh","ঞ":"n","ট":"t","ঠ":"th","ড":"d","ঢ":"dh","ণ":"n","ত":"t","থ":"th","দ":"d","ধ":"dh","ন":"n","প":"p","ফ":"f","ব":"b","ভ":"bh","ম":"m","য":"j","র":"r","ল":"l","শ":"sh","ষ":"sh","স":"s","হ":"h","ড়":"r","ঢ়":"rh","য়":"y","ৎ":"t","ং":"ng","ঁ":""};
+function b2e(s){return s.replace(/[\u0980-\u09FF]+/g,function(w){var dv=BNE[w];if(dv)return dv;var o="",i=0;
+  for(;i<w.length;i++){var ch=w[i],nx=w[i+1],two=w.slice(i,i+2);
+    if(two==="ড়"||two==="য়"||two==="ঢ়"){ch=two;nx=w[i+2];i++}
+    if(BC[ch]!==undefined){o+=BC[ch];var first=(i===0||(i===1&&ch.length===2));
+      if(first&&nx&&BS[nx]===undefined&&nx!=="্"&&BC[nx]!==undefined)o+="a"}
+    else if(BV[ch])o+=BV[ch];else if(BS[ch]!==undefined)o+=BS[ch]}
+  return o}).replace(/(^|\s)([a-z])/g,function(m,a,b){return a+b.toUpperCase()})}
+function hasBn(s){return /[\u0980-\u09FF]/.test(s)}
+var DICT="subrata:সুব্রত,subroto:সুব্রত,subrato:সুব্রত,rahim:রহিম,karim:করিম,rahman:রহমান,rahaman:রহমান,abdul:আব্দুল,abdur:আব্দুর,abdullah:আব্দুল্লাহ,mohammad:মোহাম্মদ,mohammed:মোহাম্মদ,muhammad:মুহাম্মদ,md:মোঃ,hasan:হাসান,hossain:হোসেন,hossen:হোসেন,hussain:হোসেন,ali:আলী,alam:আলম,akbar:আকবর,anwar:আনোয়ার,amin:আমিন,aminul:আমিনুল,arif:আরিফ,ashraf:আশরাফ,azad:আজাদ,babul:বাবুল,bappi:বাপ্পী,biplob:বিপ্লব,bijoy:বিজয়,badal:বাদল,dulal:দুলাল,delwar:দেলোয়ার,faruk:ফারুক,farhad:ফরহাদ,firoz:ফিরোজ,habib:হাবিব,harun:হারুন,helal:হেলাল,ibrahim:ইব্রাহিম,ismail:ইসমাইল,jahid:জাহিদ,jamal:জামাল,jashim:জসিম,jewel:জুয়েল,jabbar:জব্বার,kamal:কামাল,kabir:কবির,khaled:খালেদ,khalil:খলিল,liton:লিটন,mahbub:মাহবুব,mamun:মামুন,masud:মাসুদ,mizan:মিজান,mizanur:মিজানুর,monir:মনির,mostafa:মোস্তফা,mustafa:মোস্তফা,nasir:নাসির,nazrul:নজরুল,noman:নোমান,nurul:নুরুল,omar:ওমর,rafiq:রফিক,rashed:রাশেদ,rasel:রাসেল,rubel:রুবেল,rahat:রাহাত,raihan:রায়হান,rakib:রাকিব,ripon:রিপন,robin:রবিন,rony:রনি,riyad:রিয়াদ,shuvo:শুভ,shuvro:শুভ্র,sourav:সৌরভ,sujon:সুজন,sagor:সাগর,sabbir:সাব্বির,shakil:শাকিল,shamim:শামীম,shanto:শান্ত,shohag:সোহাগ,sohel:সোহেল,sumon:সুমন,tanvir:তানভীর,tarek:তারেক,tuhin:তুহিন,tushar:তুষার,yasin:ইয়াসিন,younus:ইউনুস,zakir:জাকির,zubayer:জুবায়ের,jubayer:জুবায়ের,rina:রিনা,shahana:শাহানা,sumi:সুমি,salma:সালমা,fatema:ফাতেমা,khadija:খাদিজা,ayesha:আয়েশা,nasrin:নাসরিন,rokeya:রোকেয়া,jannat:জান্নাত,sharmin:শারমিন,sultana:সুলতানা,begum:বেগম,akter:আক্তার,akhter:আক্তার,khatun:খাতুন,islam:ইসলাম,uddin:উদ্দিন,chowdhury:চৌধুরী,sarkar:সরকার,mia:মিয়া,miah:মিয়া,sheikh:শেখ,talukder:তালুকদার,mondal:মন্ডল,biswas:বিশ্বাস,das:দাস,roy:রায়,saha:সাহা,paul:পাল,ghosh:ঘোষ,sen:সেন,dey:দে,barua:বড়ুয়া,rasheda:রাশেদা,razia:রাজিয়া,rumana:রুমানা,rima:রিমা,shirin:শিরিন,shapla:শাপলা,shimul:শিমুল,sabina:সাবিনা,sadia:সাদিয়া,mina:মিনা,lima:লিমা,laila:লায়লা,parvin:পারভীন,runa:রুনা,ratan:রতন,kalam:কালাম,salam:সালাম,selim:সেলিম,sakib:সাকিব,sajib:সজীব,shahin:শাহীন,shafiq:শফিক,shofiq:শফিক,belal:বেলাল,imran:ইমরান";
+var ENB={},BNE={};DICT.split(",").forEach(function(p){var a=p.split(":");ENB[a[0]]=a[1];if(!BNE[a[1]])BNE[a[1]]=a[0].charAt(0).toUpperCase()+a[0].slice(1)});
+/* ---- storage ---- */
+function load(){var raw=[];try{raw=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){}
+  items=raw.map(function(c){if(c.bn||c.en)return{id:c.id,bn:c.bn||e2b(c.en),en:c.en||b2e(c.bn),op:c.op||"auto",rn:c.rn||""};
+    var n=c.name||"";return hasBn(n)?{id:c.id,bn:n,en:b2e(n),op:"auto"}:{id:c.id,bn:e2b(n),en:n,op:"auto"}})}
+function persist(){if(cloud)return;try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+function toast(m){var t=$("toast");t.textContent=m;t.className="on";clearTimeout(toast.h);toast.h=setTimeout(function(){t.className=""},1500)}
+function copy(txt,label){function ok(){toast(label+" কপি হয়েছে")}
+  function fb(){var a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("কপি হয়নি")}a.remove()}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,fb);else fb()}
+/* ---- render ---- */
+function render(){
+  var q=$("q").value.trim(),ql=q.toLowerCase(),qd=q.replace(/\D/g,""),L=$("list");L.innerHTML="";
+  var sorted=items.slice().sort(function(a,b){return(a.en||a.bn).toLowerCase().localeCompare((b.en||b.bn).toLowerCase())});
+  var shown=sorted.filter(function(c){return !ql||c.bn.toLowerCase().indexOf(ql)>-1||c.en.toLowerCase().indexOf(ql)>-1||(c.rn||"").toLowerCase().indexOf(ql)>-1||c.id.indexOf(q)>-1||(qd&&c.id.replace(/\D/g,"").indexOf(qd)>-1)});
+  var r=$("res");
+  if(!q){r.className=""}else{
+    var dk=detect(q),exact=items.filter(function(c){return qd&&c.id.replace(/\D/g,"")===qd})[0],h="";
+    if(qd.length>=6)h+=(dk?"অপারেটর: "+badge(dk):"অপারেটর চেনা যায়নি")+"<br>";
+    if(exact)h+="✅ সেভ করা আছে: <b>"+esc(exact.bn)+"</b> ("+esc(exact.en)+")";
+    else if(qd.length>=6)h+="এই নম্বর লিস্টে নেই। <a href='#' id='qa' style='color:#9ba0ff'>নতুন কাস্টমার যোগ করুন</a>";
+    else h+=shown.length+" জন পাওয়া গেছে";
+    r.innerHTML=h;r.className="on";var qa=$("qa");if(qa)qa.onclick=function(e){e.preventDefault();openSheet(null,qd)}}
+  if(!shown.length){L.innerHTML=items.length?'<div class="empty"><p>কিছু পাওয়া যায়নি</p></div>':
+    '<div class="panel empty"><div class="ic">👤</div><h2>আপনার কাস্টমার তালিকা এখন খালি</h2><p>নম্বর দিলে অ্যাপটি অটোমেটিক <b>কানেকশন (Tata Play, Airtel, Dish/d2h)</b> চিনে নেবে এবং ইংরেজিতে নাম লিখলে নিচে <b>বাংলা নাম অটোমেটিক</b> হয়ে যাবে।</p><button class="big" id="big">+ নতুন কাস্টমার যোগ করুন</button></div>';
+    if($("big"))$("big").onclick=function(){openSheet(null)};return}
+  var cur="",ul=null;
+  shown.forEach(function(c){var k=((c.en||"#")[0]||"#").toUpperCase();
+    if(k!==cur){cur=k;var h=document.createElement("div");h.className="letter";h.textContent=k;L.appendChild(h);ul=document.createElement("ul");L.appendChild(ul)}
+    var li=document.createElement("li");
+    li.innerHTML='<div class="top"><div><div class="bn"></div><div class="en"></div></div><div class="bd"></div></div><div class="id"></div><div class="row"><button class="main">আইডি কপি</button><button class="ed">এডিট</button><button class="dl">মুছুন</button></div>';
+    var bnEl=li.querySelector(".bn");bnEl.textContent=c.bn;if(c.rn){var rs=document.createElement("span");rs.className="rn";rs.textContent=" ("+c.rn+")";bnEl.appendChild(rs)}li.querySelector(".en").textContent=c.en;li.querySelector(".id").textContent=c.id;
+    li.querySelector(".bd").innerHTML=badge(opOf(c));
+    li.querySelector(".main").onclick=function(){copy(c.id,"আইডি")};
+    li.querySelector(".dl").onclick=function(){askDelete(c)};
+    li.querySelector(".ed").onclick=function(){openSheet(c)};
+    ul.appendChild(li)})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+/* ---- sheet ---- */
+var manual={bn:false,en:false},delArm=false;
+(function(){var h='<option value="auto">অটো (নম্বর দেখে)</option>';for(var k in OPS)h+='<option value="'+k+'">'+OPS[k][0]+"</option>";$("fop").innerHTML=h})();
+function showDet(){var v=$("fid").value,k=detect(v),d=v.replace(/\D/g,"");$("detd").innerHTML=$("fop").value!=="auto"?"":(k?"→ "+badge(k):(d.length>=6?"<span style='color:#ffb454'>→ চেনা যায়নি, নিজে বেছে দিন, পরের বার মনে রাখবে</span>":""))}
+function openSheet(c,pre){editing=c||null;delArm=false;
+  $("ttl").textContent=c?"কাস্টমার এডিট":"নতুন কাস্টমার";
+  $("fid").value=c?c.id:(pre||"");$("fop").value=c?(c.op||"auto"):"auto";$("fbn").value=c?c.bn:"";$("fen").value=c?c.en:"";$("frn").value=c&&c.rn?c.rn:"";
+  manual.bn=c?c.bn!==e2b(c.en):false;manual.en=c?c.en!==b2e(c.bn):false;
+  $("del").style.display=c?"block":"none";$("del").textContent="কাস্টমার মুছুন";showDet();
+  document.body.className="o1";setTimeout(function(){$(c?"fbn":(pre?"fbn":"fid")).focus()},60)}
+function closeAll(){document.body.className="";$("menu").className=""}
+function mirror(from,to,conv,key,other){$(from).addEventListener("input",function(){var v=this.value;manual[key]=v!=="";
+  if(!v)manual[other]=false;if(!manual[other])$(to).value=v?conv(v):""})}
+mirror("fbn","fen",b2e,"bn","en");mirror("fen","fbn",e2b,"en","bn");
+$("fen").addEventListener("input",function(){if(hasBn(this.value)&&!manual.bn){$("fbn").value=this.value;this.value=b2e(this.value);manual.en=false}});
+$("fbn").addEventListener("input",function(){if(/[A-Za-z]/.test(this.value)&&!hasBn(this.value)&&!manual.en){$("fen").value=this.value;this.value=e2b(this.value);manual.bn=false}});
+$("fid").oninput=showDet;$("fop").onchange=showDet;
+$("add").onclick=function(){openSheet(null)};
+$("cancel").onclick=closeAll;$("shade").onclick=closeAll;$("rc").onclick=closeAll;
+$("save").onclick=function(){var id=$("fid").value.trim(),bn=$("fbn").value.trim(),en=$("fen").value.trim(),op=$("fop").value,rn=$("frn").value.trim();
+  if(!id){toast("TV ID লিখুন");return}if(!bn&&!en){toast("নাম লিখুন");return}
+  if(items.some(function(x){return x.id===id&&x!==editing&&(!editing||x._id!==editing._id)})){toast("এই আইডি আগেই সেভ আছে");return}
+  if(!bn)bn=e2b(en);if(!en)en=b2e(bn);
+  var obj=editing;if(editing){editing.id=id;editing.bn=bn;editing.en=en;editing.op=op;editing.rn=rn}else{obj={id:id,bn:bn,en:en,op:op,rn:rn};items.push(obj)}if(cloud)cloudSet(obj);
+  persist();closeAll();render();toast("সেভ হয়েছে")};
+$("del").onclick=function(){askDelete(editing)};
+/* ---- menu / help / backup ---- */
+$("menuBtn").onclick=function(e){e.stopPropagation();$("menu").classList.toggle("on")};
+document.addEventListener("click",function(){$("menu").className=""});
+function toggleHelp(){$("help").classList.toggle("on");$("menu").className=""}
+$("how").onclick=toggleHelp;$("mHelp").onclick=function(){toggleHelp();window.scrollTo(0,0)};
+$("mCopy").onclick=function(){if(!items.length){toast("কপি করার মতো কিছু নেই");return}copy(JSON.stringify(items),"ব্যাকআপ")};
+$("mRest").onclick=function(){$("rt").value="";document.body.className="o2"};
+$("rs").onclick=function(){var d;try{d=JSON.parse($("rt").value.trim())}catch(e){toast("লেখাটা ঠিক নেই");return}
+  if(!Array.isArray(d)){toast("লেখাটা ঠিক নেই");return}var add=0;
+  d.forEach(function(c){if(c&&c.id&&(c.bn||c.en)&&!items.some(function(x){return x.id===String(c.id)})){var nn={id:String(c.id),bn:c.bn||e2b(c.en),en:c.en||b2e(c.bn),op:c.op||"auto",rn:c.rn||""};items.push(nn);if(cloud)cloudSet(nn);add++}});
+  persist();closeAll();render();toast(add+" জন যোগ হয়েছে")};
+var pending=null,undoT;
+function askDelete(c){if(!c)return;pending=c;$("dn").textContent=c.bn+" ("+c.id+") লিস্ট থেকে মুছে যাবে।";document.body.className="o3"}
+$("dc").onclick=closeAll;
+$("dy").onclick=function(){var c=pending,i=idx(c);closeAll();if(i<0)return;c=items[i];items.splice(i,1);persist();if(cloud)cloudDel(c);render();showUndo(c,i)};
+function showUndo(c,i){clearTimeout(undoT);var u=$("undo");u.classList.add("on");
+  $("ub").onclick=function(){clearTimeout(undoT);u.classList.remove("on");items.splice(Math.min(i,items.length),0,c);persist();if(cloud)cloudSet(c);render();toast("ফিরিয়ে আনা হয়েছে")};
+  undoT=setTimeout(function(){u.classList.remove("on")},2000)}
+$("q").oninput=render;
+/* ---- cloud sync (two phones, one list) ---- */
+var cloud=false,col=null,localCopy=[],fresh=false;
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function plain(c){return{id:c.id,bn:c.bn,en:c.en,op:c.op||"auto",rn:c.rn||""}}
+function syncFail(){toast("সিঙ্ক হয়নি, ইন্টারনেট দেখুন")}
+function cloudSet(c){if(!c._id)c._id=uid();return col.doc(c._id).set(plain(c)).catch(syncFail)}
+function cloudDel(c){if(!c._id)return;return col.doc(c._id).delete().catch(syncFail)}
+function idx(c){for(var k=0;k<items.length;k++){if(items[k]===c||(c._id&&items[k]._id===c._id))return k}return -1}
+function setMode(){var p=document.querySelector(".pill");p.innerHTML=cloud?'<i style="background:#1fc58a"></i>Synced · আপনার অ্যাকাউন্টে সেভ':'<i></i>Offline / Local Mode'}
+function dropLocal(){try{localStorage.removeItem(KEY);localStorage.setItem("mig-done","1")}catch(e){}localCopy=[]}
+function checkMig(){var m=$("mig");if(!cloud||!fresh){m.style.display="none";return}
+  var ids={};items.forEach(function(c){ids[c.id]=1});
+  var seen={};var miss=localCopy.filter(function(c){if(!c.id||ids[c.id]||seen[c.id])return false;seen[c.id]=1;return true});
+  if(!miss.length){m.style.display="none";return}
+  m.style.display="block";
+  m.innerHTML='<b>এই ফোনে '+miss.length+' জন কাস্টমার আছে যা সিঙ্ক লিস্টে নেই।</b><div style="margin-top:10px;display:flex;gap:8px"><button class="big" id="migb" style="font-size:16px;padding:12px 18px">সিঙ্ক লিস্টে যোগ করুন</button><button id="migx">বাদ দিন</button></div>';
+  $("migb").onclick=function(){miss.forEach(function(c){var n={id:c.id,bn:c.bn,en:c.en,op:c.op||"auto",rn:c.rn||""};items.push(n);cloudSet(n)});dropLocal();m.style.display="none";render();toast(miss.length+" জন যোগ হয়েছে")};
+  $("migx").onclick=function(){dropLocal();m.style.display="none"}}
+function loadOld(db){var done=false;try{done=localStorage.getItem("mig-done")==="1"}catch(e){}if(done)return;
+  db.collection("customers").get().then(function(s){s.docs.forEach(function(d){var x=d.data()||{};if(x.id)localCopy.push({id:String(x.id),bn:x.bn||"",en:x.en||"",op:x.op||"auto",rn:x.rn||""})});checkMig()}).catch(function(){})}
+function initCloud(){localCopy=items.slice();
+  if(!window.claude||!claude.use)return;
+  Promise.all([claude.use("db"),claude.use("user")]).then(function(r){return r[0]&&r[1]?Promise.resolve(r[1].id()).then(function(me){return{db:r[0],me:me}}):null}).then(function(o){
+    if(!o)return;var db=o.db;
+    col=db.collection("data/users/"+o.me);cloud=true;setMode();loadOld(db);
+    var waiting=setTimeout(function(){toast("ক্লাউডে এখনও পৌঁছানো যায়নি")},10000);
+    col.onSnapshot(function(snap){
+      if(!snap.metadata.fromCache){clearTimeout(waiting);fresh=true}
+      items=snap.docs.map(function(d){var x=d.data()||{};return{_id:d.id,id:String(x.id||""),bn:x.bn||"",en:x.en||"",op:x.op||"auto",rn:x.rn||""}});
+      render();checkMig()
+    },function(){clearTimeout(waiting);cloud=false;items=localCopy.slice();setMode();render();toast("সিঙ্ক বন্ধ, এই ফোনের লিস্ট দেখাচ্ছি")})
+  }).catch(function(){})}
+load();render();initCloud();
+</script>
+</body>
+</html>
